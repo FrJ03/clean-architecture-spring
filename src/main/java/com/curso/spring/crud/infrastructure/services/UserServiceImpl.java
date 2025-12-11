@@ -24,6 +24,14 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private UserDataMapper userDataMapper;
 
+    @Transactional(readOnly = true)
+    @Override
+    public List<User> findAll() {
+        return ((List<UserEntity>) userRepository.findAll()).stream()
+            .map(userDataMapper::toModel)
+            .toList();
+    }
+
     @Transactional
     @Override
     public Optional<User> save(User user) {
