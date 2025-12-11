@@ -48,4 +48,15 @@ public class ProductServiceImpl implements ProductService {
                     productDataMapper.fromModel(product))));
         } else return Optional.empty();
     }
+
+    @Transactional
+    @Override
+    public boolean delete(Product product) {
+        Optional<ProductEntity> entity = productRepository.findById(product.getId());
+
+        if(entity.isPresent()) {
+            productRepository.deleteById(product.getId());
+            return false;
+        } else return false;
+    }
 }

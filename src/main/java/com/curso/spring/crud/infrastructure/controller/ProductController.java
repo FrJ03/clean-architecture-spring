@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.curso.spring.crud.application.CreateProductUseCase;
+import com.curso.spring.crud.application.DeleteProductUseCase;
 import com.curso.spring.crud.application.GetAllProductsUseCase;
 import com.curso.spring.crud.application.GetProductUseCase;
 import com.curso.spring.crud.domain.dto.requests.CreateProductRequest;
+import com.curso.spring.crud.domain.dto.requests.DeleteProductRequest;
 import com.curso.spring.crud.domain.dto.requests.GetProductRequest;
 import com.curso.spring.crud.domain.dto.responses.CreateProductResponse;
 import com.curso.spring.crud.domain.dto.responses.GetAllProductsResponse;
@@ -33,6 +36,9 @@ public class ProductController {
 
     @Autowired
     private CreateProductUseCase createProduct;
+
+    @Autowired
+    private DeleteProductUseCase deleteProduct;
 
     @GetMapping
     public ResponseEntity<GetAllProductsResponse> getProducts() {
@@ -66,6 +72,15 @@ public class ProductController {
             : ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(body);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> delete(@PathVariable Long id) {
+        return deleteProduct
+            .with(new DeleteProductRequest(id))
+            .getDeleted()
+                ? ResponseEntity.ok().build()
+                : ResponseEntity.notFound().build();
     }
 
     private ResponseEntity<?> validationErrorResponse(BindingResult result) {
