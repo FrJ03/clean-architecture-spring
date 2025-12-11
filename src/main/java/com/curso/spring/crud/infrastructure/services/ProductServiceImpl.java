@@ -28,4 +28,14 @@ public class ProductServiceImpl implements ProductService {
             .map(entity -> productDataMapper.toModel(entity))
             .toList();
     }
+
+    @Transactional
+    @Override
+    public Optional<Product> findById(Long id) {
+        Optional<ProductEntity> product = productRepository.findById(id);
+
+        return product.isPresent()
+            ? Optional.of(productDataMapper.toModel(product.get()))
+            : Optional.empty();
+    }
 }
