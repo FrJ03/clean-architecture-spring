@@ -38,4 +38,14 @@ public class ProductServiceImpl implements ProductService {
             ? Optional.of(productDataMapper.toModel(product.get()))
             : Optional.empty();
     }
+
+    @Transactional
+    @Override
+    public Optional<Product> save(Product product) {
+        if(productRepository.findById(product.getId()).isEmpty()) {
+            return Optional.of(productDataMapper.toModel(
+                productRepository.save(
+                    productDataMapper.fromModel(product))));
+        } else return Optional.empty();
+    }
 }

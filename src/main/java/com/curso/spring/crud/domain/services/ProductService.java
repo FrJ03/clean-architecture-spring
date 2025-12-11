@@ -8,4 +8,5 @@ import com.curso.spring.crud.domain.model.Product;
 public interface ProductService {
     List<Product> findAll();
     Optional<Product> findById(Long id);
+    Optional<Product> save(Product product);
 }

@@ -3,16 +3,24 @@ package com.curso.spring.crud.infrastructure.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.curso.spring.crud.application.CreateProductUseCase;
 import com.curso.spring.crud.application.GetAllProductsUseCase;
 import com.curso.spring.crud.application.GetProductUseCase;
+import com.curso.spring.crud.domain.dto.requests.CreateProductRequest;
 import com.curso.spring.crud.domain.dto.requests.GetProductRequest;
+import com.curso.spring.crud.domain.dto.responses.CreateProductResponse;
 import com.curso.spring.crud.domain.dto.responses.GetAllProductsResponse;
 import com.curso.spring.crud.domain.dto.responses.GetProductResponse;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/products")
@@ -22,6 +30,9 @@ public class ProductController {
 
     @Autowired
     private GetProductUseCase getProduct;
+
+    @Autowired
+    private CreateProductUseCase createProduct;
 
     @GetMapping
     public ResponseEntity<GetAllProductsResponse> getProducts() {
@@ -39,5 +50,34 @@ public class ProductController {
             : ResponseEntity
                 .status(HttpStatus.OK)
                 .body(body);
+    }
+
+    @PostMapping
+    public ResponseEntity<?> create(@Valid @RequestBody CreateProductRequest request, BindingResult result) {
+
+        if(result.hasFieldErrors()) {
+            return validationErrorResponse(result);
+        }
+
+        CreateProductResponse body = createProduct.with(request);
+
+        return body.getId() == null
+            ? ResponseEntity.badRequest().build()
+            : ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(body);
+    }
+
+    private ResponseEntity<?> validationErrorResponse(BindingResult result) {
+        StringBuilder errors = new StringBuilder();
+        result.getFieldErrors().forEach(error -> {
+            errors.append(error.getField())
+                  .append(": ")
+                  .append(error.getDefaultMessage())
+                  .append("; ");
+        });
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(errors.toString());
     }
 }

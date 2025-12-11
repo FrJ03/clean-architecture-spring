@@ -20,7 +20,7 @@ public class SecurityConfig {
         return http
             .authorizeHttpRequests((authz) -> 
                 authz
-                    .anyRequest().authenticated())
+                    .anyRequest().permitAll())
             .csrf(config -> config.disable())
             .sessionManagement(management -> 
                 management.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
