@@ -3,7 +3,9 @@ package com.curso.spring.crud.infrastructure.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,6 +27,7 @@ import com.curso.spring.crud.domain.dto.responses.GetProductResponse;
 
 import jakarta.validation.Valid;
 
+@CrossOrigin(origins = "http://localhost:4200")
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
@@ -41,6 +44,7 @@ public class ProductController {
     private DeleteProductUseCase deleteProduct;
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public ResponseEntity<GetAllProductsResponse> getProducts() {
         return ResponseEntity
             .status(HttpStatus.OK)
@@ -48,6 +52,7 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     public ResponseEntity<?> getProduct(@PathVariable Long id) {
         GetProductResponse body = getProduct.with(new GetProductRequest(id));
 
