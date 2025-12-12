@@ -8,5 +8,7 @@ import com.curso.spring.crud.domain.model.User;
 public interface UserService {
     List<User> findAll();
 
+    Optional<User> findById(Long id);
+
     Optional<User> save(User user);
 }

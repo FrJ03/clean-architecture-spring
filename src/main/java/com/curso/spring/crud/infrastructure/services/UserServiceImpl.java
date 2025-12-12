@@ -32,6 +32,13 @@ public class UserServiceImpl implements UserService {
             .toList();
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public Optional<User> findById(Long id) {
+        return userRepository.findById(id)
+            .map(userDataMapper::toModel);
+    }
+
     @Transactional
     @Override
     public Optional<User> save(User user) {
